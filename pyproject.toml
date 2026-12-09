@@ -1,0 +1,23 @@
+[project]
+name = "vimo-tracker"
+version = "0.1.0"
+description = "VimoTracker - Robust, Then Precise: Making Video Models Great Point Trackers"
+readme = "README.md"
+license = {text = "Apache-2.0"}
+requires-python = ">=3.10"
+dependencies = ["torch>=2.4", "torchvision", "numpy", "einops", "safetensors", "huggingface_hub", "pillow"]
+
+[project.optional-dependencies]
+demo = ["av"]
+train = ["av", "opencv-python", "scipy"]
+
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["vimo*"]
+
+[tool.ruff]
+line-length = 120
+extend-exclude = ["vimo/tapnext"]

@@ -1,0 +1,205 @@
+{
+ "description": "Fine-tuning videos that overlap the evaluation benchmarks (found by DINOv2 nearest neighbours of frames and by video IDs, verified visually); excluded from student distillation. Matched by (dataset, video_id = name of the video's frame directory).",
+ "exclude": [
+  {
+   "dataset": "ovis",
+   "video_id": "82a3db34",
+   "reason": "ITTO video 82a3db34 (MOSE clip inherited from OVIS, same ID)"
+  },
+  {
+   "dataset": "ovis",
+   "video_id": "132561ee",
+   "reason": "ITTO video 132561ee (MOSE clip inherited from OVIS, same ID)"
+  },
+  {
+   "dataset": "ovis",
+   "video_id": "ade9ee91",
+   "reason": "ITTO video ade9ee91 (MOSE clip inherited from OVIS, same ID)"
+  },
+  {
+   "dataset": "ovis",
+   "video_id": "831498e4",
+   "reason": "ITTO video 831498e4 (MOSE clip inherited from OVIS, same ID)"
+  },
+  {
+   "dataset": "ovis",
+   "video_id": "4d8baafe",
+   "reason": "ITTO video 4d8baafe (MOSE clip inherited from OVIS, same ID)"
+  },
+  {
+   "dataset": "ovis",
+   "video_id": "04ae7a6b",
+   "reason": "ITTO video 04ae7a6b (MOSE clip inherited from OVIS, same ID)"
+  },
+  {
+   "dataset": "ovis",
+   "video_id": "faf7d852",
+   "reason": "ITTO video faf7d852 (MOSE clip inherited from OVIS, same ID)"
+  },
+  {
+   "dataset": "ovis",
+   "video_id": "214aeac3",
+   "reason": "ITTO video 214aeac3 (MOSE clip inherited from OVIS, same ID)"
+  },
+  {
+   "dataset": "ovis",
+   "video_id": "62372d4c",
+   "reason": "ITTO video 62372d4c (MOSE clip inherited from OVIS, same ID)"
+  },
+  {
+   "dataset": "ovis",
+   "video_id": "2184bb93",
+   "reason": "ITTO video 2184bb93 (MOSE clip inherited from OVIS, same ID)"
+  },
+  {
+   "dataset": "ovis",
+   "video_id": "93e22d48",
+   "reason": "ITTO video 93e22d48 (MOSE clip inherited from OVIS, same ID)"
+  },
+  {
+   "dataset": "ovis",
+   "video_id": "80a7cf7b",
+   "reason": "ITTO video 80a7cf7b (MOSE clip inherited from OVIS, same ID)"
+  },
+  {
+   "dataset": "ovis",
+   "video_id": "bbe97d18",
+   "reason": "ITTO video bbe97d18 (MOSE clip inherited from OVIS, same ID)"
+  },
+  {
+   "dataset": "ovis",
+   "video_id": "f0617f71",
+   "reason": "ITTO video f0617f71 (MOSE clip inherited from OVIS, same ID)"
+  },
+  {
+   "dataset": "ovis",
+   "video_id": "e7e2a0b9",
+   "reason": "ITTO video e7e2a0b9 (MOSE clip inherited from OVIS, same ID)"
+  },
+  {
+   "dataset": "ovis",
+   "video_id": "3067f9fa",
+   "reason": "ITTO video 3067f9fa (MOSE clip inherited from OVIS, same ID)"
+  },
+  {
+   "dataset": "ovis",
+   "video_id": "b4f876fb",
+   "reason": "ITTO video b4f876fb (MOSE clip inherited from OVIS, same ID)"
+  },
+  {
+   "dataset": "ovis",
+   "video_id": "ac32a655",
+   "reason": "ITTO video ac32a655 (MOSE clip inherited from OVIS, same ID)"
+  },
+  {
+   "dataset": "ovis",
+   "video_id": "34a5f964",
+   "reason": "ITTO video 34a5f964 (MOSE clip inherited from OVIS, same ID)"
+  },
+  {
+   "dataset": "ovis",
+   "video_id": "8036b58e",
+   "reason": "ITTO video 8036b58e (MOSE clip inherited from OVIS, same ID)"
+  },
+  {
+   "dataset": "ovis",
+   "video_id": "fabae187",
+   "reason": "ITTO video fabae187 (MOSE clip inherited from OVIS, same ID)"
+  },
+  {
+   "dataset": "ovis",
+   "video_id": "fdb2e432",
+   "reason": "ITTO video fdb2e432 (MOSE clip inherited from OVIS, same ID)"
+  },
+  {
+   "dataset": "ovis",
+   "video_id": "ff041cd1",
+   "reason": "ITTO video ff041cd1 (MOSE clip inherited from OVIS, same ID)"
+  },
+  {
+   "dataset": "ovis",
+   "video_id": "5a74660c",
+   "reason": "ITTO video 5a74660c (MOSE clip inherited from OVIS, same ID)"
+  },
+  {
+   "dataset": "ovis",
+   "video_id": "53f67585",
+   "reason": "ITTO video 53f67585 (MOSE clip inherited from OVIS, same ID)"
+  },
+  {
+   "dataset": "ovis",
+   "video_id": "a6121689",
+   "reason": "ITTO video a6121689 (MOSE clip inherited from OVIS, same ID)"
+  },
+  {
+   "dataset": "ovis",
+   "video_id": "34504f63",
+   "reason": "ITTO video 34504f63 (MOSE clip inherited from OVIS, same ID)"
+  },
+  {
+   "dataset": "ovis",
+   "video_id": "9d394f1a",
+   "reason": "ITTO video 9d394f1a (MOSE clip inherited from OVIS, same ID)"
+  },
+  {
+   "dataset": "ovis",
+   "video_id": "fe21fd5c",
+   "reason": "ITTO video fe21fd5c (MOSE clip inherited from OVIS, same ID)"
+  },
+  {
+   "dataset": "ovis",
+   "video_id": "b0d09e6a",
+   "reason": "ITTO video b0d09e6a (MOSE clip inherited from OVIS, same ID)"
+  },
+  {
+   "dataset": "ovis",
+   "video_id": "35e0ca09",
+   "reason": "ITTO video 35e0ca09 (MOSE clip inherited from OVIS, same ID)"
+  },
+  {
+   "dataset": "ovis",
+   "video_id": "578f71da",
+   "reason": "ITTO video 578f71da (MOSE clip inherited from OVIS, same ID)"
+  },
+  {
+   "dataset": "ovis",
+   "video_id": "d321dde4",
+   "reason": "ITTO video d321dde4 (MOSE clip inherited from OVIS, same ID)"
+  },
+  {
+   "dataset": "ovis",
+   "video_id": "88ab50cd",
+   "reason": "ITTO video 88ab50cd (MOSE clip inherited from OVIS, same ID)"
+  },
+  {
+   "dataset": "ovis",
+   "video_id": "19801183",
+   "reason": "ITTO video 19801183 (MOSE clip inherited from OVIS, same ID)"
+  },
+  {
+   "dataset": "ovis",
+   "video_id": "0558d0ed",
+   "reason": "ITTO video 0558d0ed (MOSE clip inherited from OVIS, same ID)"
+  },
+  {
+   "dataset": "ovis",
+   "video_id": "8f969ea5",
+   "reason": "ITTO video 8f969ea5 (MOSE clip inherited from OVIS, same ID)"
+  },
+  {
+   "dataset": "tao",
+   "video_id": "Building_sandcastles_v_HxYFpfjQado_scene_0_1509-4227",
+   "reason": "Kinetics HxYFpfjQado_000130_000140 (same footage, verified visually)"
+  },
+  {
+   "dataset": "vspw",
+   "video_id": "1054_Mj9RLcxU4aw",
+   "reason": "Kinetics Mj9RLcxU4aw_000113_000123 (same scene/recording, verified visually)"
+  },
+  {
+   "dataset": "tao",
+   "video_id": "skateboard-3",
+   "reason": "Kinetics sBI9rQNgLHU_000017_000027 (likely same recording: same street, buildings, skater; visual)"
+  }
+ ]
+}
