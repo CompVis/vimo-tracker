@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <meta name="title" content="Robust, Then Precise: Making Video Models Great Point Trackers">
+  <meta name="description" content="Adapting pretrained video diffusion models to predict point tracks directly, followed by lightweight local refinement, sets a new state of the art in point tracking, especially on challenging real-world videos.">
+  <meta name="keywords" content="point tracking, video models, video diffusion, correspondence, TAP-Vid, computer vision">
+  <meta name="author" content="Kolja Bauer, Björn Ommer">
+  <meta name="robots" content="index, follow">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="CompVis @ LMU">
+  <meta property="og:title" content="VimoTracker: Robust, Then Precise: Making Video Models Great Point Trackers">
+  <meta property="og:description" content="Video models that reason directly about point correspondences track robustly; a lightweight refiner makes them precise.">
+  <meta property="og:image" content="static/images/teaser_dense.jpg">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="VimoTracker: Robust, Then Precise: Making Video Models Great Point Trackers">
+  <meta name="twitter:description" content="Video models that reason directly about point correspondences track robustly; a lightweight refiner makes them precise.">
+  <meta name="twitter:image" content="static/images/teaser_dense.jpg">
+
+  <meta name="theme-color" content="#2563eb">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <title>VimoTracker &middot; Robust, Then Precise: Making Video Models Great Point Trackers</title>
+
+
+  <link rel="stylesheet" href="static/css/bulma.min.css">
+  <link rel="stylesheet" href="static/css/index.css">
+
+  <link rel="preload" href="static/css/bulma-carousel.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+  <link rel="preload" href="static/css/bulma-slider.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+  <link rel="preload" href="static/css/fontawesome.all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+  <link rel="preload" href="static/css/academicons.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+
+  <noscript>
+    <link rel="stylesheet" href="static/css/bulma-carousel.min.css">
+    <link rel="stylesheet" href="static/css/bulma-slider.min.css">
+    <link rel="stylesheet" href="static/css/fontawesome.all.min.css">
+    <link rel="stylesheet" href="static/css/academicons.min.css">
+  </noscript>
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+
+  <script defer src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+  <script defer src="static/js/fontawesome.all.min.js"></script>
+  <script defer src="static/js/bulma-carousel.min.js"></script>
+  <script defer src="static/js/bulma-slider.min.js"></script>
+  <script defer src="static/js/index.js"></script>
+</head>
+<body>
+
+  <button class="scroll-to-top" onclick="scrollToTop()" title="Scroll to top" aria-label="Scroll to top">
+    <i class="fas fa-chevron-up"></i>
+  </button>
+
+  <div class="more-works-container">
+    <button
+      class="more-works-btn"
+      type="button"
+      onclick="toggleMoreWorks()"
+      aria-expanded="false"
+      aria-controls="moreWorksDropdown"
+      aria-label="Open more research menu">
+      <span>More Research</span>
+      <i class="fas fa-chevron-down dropdown-arrow" aria-hidden="true"></i>
+    </button>
+    <div class="more-works-dropdown" id="moreWorksDropdown" role="menu" aria-label="More research">
+      <div class="dropdown-header">
+        <h4>More Research</h4>
+        <button class="close-btn" type="button" onclick="toggleMoreWorks()" aria-label="Close more research menu">
+          <i class="fas fa-times" aria-hidden="true"></i>
+        </button>
+      </div>
+      <div class="works-list">
+        <div class="works-group">
+          <p class="works-group-label">From the Authors</p>
+          <a class="work-item" href="https://compvis.github.io/long-term-motion/" target="_blank" rel="noopener noreferrer" role="menuitem">
+            <div class="work-info">
+              <h5>ZipMo</h5>
+              <p>Learning long-term motion embeddings for efficient kinematics generation.</p>
+              <span class="work-venue">CVPR 2026</span>
+            </div>
+            <i class="fas fa-arrow-right" aria-hidden="true"></i>
+          </a>
+          <a class="work-item" href="https://compvis.github.io/cleandift/" target="_blank" rel="noopener noreferrer" role="menuitem">
+            <div class="work-info">
+              <h5>CleanDIFT</h5>
+              <p>Diffusion features without noise for clean, timestep-independent representations.</p>
+              <span class="work-venue">CVPR 2025 (Oral)</span>
+            </div>
+            <i class="fas fa-arrow-right" aria-hidden="true"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <main id="main-content">
+  <section class="hero">
+    <div class="hero-body">
+      <div class="container is-max-desktop">
+        <div class="columns is-centered">
+          <div class="column has-text-centered">
+            <div class="project-lockup">
+              <span class="project-name">VimoTracker</span>
+            </div>
+            <h1 class="title is-1 publication-title">Robust, Then Precise: Making Video Models Great Point Trackers</h1>
+            <div class="publication-venue">Preprint</div>
+            <div class="is-size-5 publication-authors">
+              <span class="author-block"><a href="https://koljabauer.com" target="_blank">Kolja Bauer</a><sup>1,2</sup>,</span>
+              <span class="author-block"><a href="https://ommer-lab.com" target="_blank">Björn Ommer</a><sup>1,2</sup></span>
+            </div>
+
+            <div class="is-size-5 publication-authors">
+              <span class="author-block"><sup>1</sup>CompVis @ LMU</span>
+              <span class="author-block"><sup>2</sup>MCML</span>
+            </div>
+
+            <div class="publication-links">
+              <span class="link-block">
+                <a href="https://arxiv.org/pdf/2612.13468" target="_blank"
+                class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon"><i class="fas fa-file-pdf"></i></span>
+                  <span>Paper</span>
+                </a>
+              </span>
+              <span class="link-block">
+                <a href="https://github.com/CompVis/vimo-tracker" target="_blank"
+                class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon"><i class="fab fa-github"></i></span>
+                  <span>Code</span>
+                </a>
+              </span>
+              <span class="link-block">
+                <a href="https://arxiv.org/abs/2612.13468" target="_blank"
+                class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon"><i class="ai ai-arxiv"></i></span>
+                  <span>arXiv</span>
+                </a>
+              </span>
+              <span class="link-block">
+                <a href="https://huggingface.co/CompVis/vimo-tracker" target="_blank"
+                class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon">🤗</span>
+                  <span>Weights</span>
+                </a>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <section class="hero samples">
+    <div class="hero-body">
+      <div class="container">
+        <div class="sample-player" id="sample-player">
+          <div class="sample-stage" data-play-host>
+            <video class="sample-video is-active" muted playsinline disablepictureinpicture disableremoteplayback preload="auto" tabindex="-1" poster="static/images/hero_fig13_horse10_gait_1_poster.jpg?v=2" data-repeat="1" data-title="Walking Horse">
+              <source src="static/videos/hero_fig13_horse10_gait_1.mp4?v=2" type="video/mp4">
+            </video>
+            <video class="sample-video" muted playsinline disablepictureinpicture disableremoteplayback preload="none" tabindex="-1" poster="static/images/hero_fig10_skating_step_sequence_poster.jpg?v=2" data-repeat="1" data-title="Figure Skating">
+              <source src="static/videos/hero_fig10_skating_step_sequence.mp4?v=2" type="video/mp4">
+            </video>
+            <video class="sample-video" muted playsinline disablepictureinpicture disableremoteplayback preload="none" tabindex="-1" poster="static/images/hero_fig05_baseball_pitch_poster.jpg?v=2" data-repeat="2" data-title="Baseball Pitch">
+              <source src="static/videos/hero_fig05_baseball_pitch.mp4?v=2" type="video/mp4">
+            </video>
+            <video class="sample-video" muted playsinline disablepictureinpicture disableremoteplayback preload="none" tabindex="-1" poster="static/images/hero_fig05_crowd_crohd_poster.jpg?v=2" data-repeat="2" data-title="Crowded Hall">
+              <source src="static/videos/hero_fig05_crowd_crohd.mp4?v=2" type="video/mp4">
+            </video>
+            <video class="sample-video" muted playsinline disablepictureinpicture disableremoteplayback preload="none" tabindex="-1" poster="static/images/hero_fig19_tumbling_gold_cloth_poster.jpg?v=2" data-repeat="2" data-title="Tumbling Cloth">
+              <source src="static/videos/hero_fig19_tumbling_gold_cloth.mp4?v=2" type="video/mp4">
+            </video>
+            <video class="sample-video" muted playsinline disablepictureinpicture disableremoteplayback preload="none" tabindex="-1" poster="static/images/hero_fig14_knife_cutting_poster.jpg?v=2" data-repeat="1" data-title="Knife Cut">
+              <source src="static/videos/hero_fig14_knife_cutting.mp4?v=2" type="video/mp4">
+            </video>
+            <video class="sample-video" muted playsinline disablepictureinpicture disableremoteplayback preload="none" tabindex="-1" poster="static/images/hero_fig05_fig17_robot_folding_cloth_poster.jpg?v=2" data-repeat="2" data-title="Robot Folding Cloth">
+              <source src="static/videos/hero_fig05_fig17_robot_folding_cloth.mp4?v=2" type="video/mp4">
+            </video>
+            <span class="sample-label is-ours">VimoTracker (Ours)</span>
+            <span class="sample-label is-a">Track-On-R</span>
+            <span class="sample-label is-b">CoWTracker</span>
+            <button class="sample-nav is-prev" type="button" aria-label="Previous sample"><i class="fas fa-chevron-left"></i></button>
+            <button class="sample-nav is-next" type="button" aria-label="Next sample"><i class="fas fa-chevron-right"></i></button>
+          </div>
+          <p class="sample-caption"><strong class="sample-title">Walking Horse</strong></p>
+          <div class="sample-thumbs">
+          <button class="sample-thumb is-active" type="button" aria-label="Walking Horse">
+            <img src="static/images/hero_fig13_horse10_gait_1_poster.jpg?v=2" alt="" loading="lazy"><span class="sample-thumb-title">Walking Horse</span><span class="sample-progress"></span>
+          </button>
+          <button class="sample-thumb" type="button" aria-label="Figure Skating">
+            <img src="static/images/hero_fig10_skating_step_sequence_poster.jpg?v=2" alt="" loading="lazy"><span class="sample-thumb-title">Figure Skating</span><span class="sample-progress"></span>
+          </button>
+          <button class="sample-thumb" type="button" aria-label="Baseball Pitch">
+            <img src="static/images/hero_fig05_baseball_pitch_poster.jpg?v=2" alt="" loading="lazy"><span class="sample-thumb-title">Baseball Pitch</span><span class="sample-progress"></span>
+          </button>
+          <button class="sample-thumb" type="button" aria-label="Crowded Hall">
+            <img src="static/images/hero_fig05_crowd_crohd_poster.jpg?v=2" alt="" loading="lazy"><span class="sample-thumb-title">Crowded Hall</span><span class="sample-progress"></span>
+          </button>
+          <button class="sample-thumb" type="button" aria-label="Tumbling Cloth">
+            <img src="static/images/hero_fig19_tumbling_gold_cloth_poster.jpg?v=2" alt="" loading="lazy"><span class="sample-thumb-title">Tumbling Cloth</span><span class="sample-progress"></span>
+          </button>
+          <button class="sample-thumb" type="button" aria-label="Knife Cut">
+            <img src="static/images/hero_fig14_knife_cutting_poster.jpg?v=2" alt="" loading="lazy"><span class="sample-thumb-title">Knife Cut</span><span class="sample-progress"></span>
+          </button>
+          <button class="sample-thumb" type="button" aria-label="Robot Folding Cloth">
+            <img src="static/images/hero_fig05_fig17_robot_folding_cloth_poster.jpg?v=2" alt="" loading="lazy"><span class="sample-thumb-title">Robot Folding Cloth</span><span class="sample-progress"></span>
+          </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <section class="hero is-small">
+    <div class="hero-body">
+      <div class="container is-max-widescreen">
+        <div class="columns tldr" id="tldr">
+          <div class="column is-6 tldr-text">
+            <h2 class="title is-3 has-text-centered">TL;DR</h2>
+            <div class="content">
+              <ul>
+                <li>Video models expose their motion understanding better when they <strong>predict point tracks directly</strong> rather than serve as feature extractors for a separate tracking head.</li>
+                <li>The adapted video model localizes points <strong>robustly</strong> but not pixel-precisely, so we decompose tracking into global trajectory prediction and a <strong>lightweight local refiner</strong> that makes it <strong>precise</strong>.</li>
+                <li>Trained only on synthetic videos, VimoTracker improves mean PCK over the best prior method by <strong>+7.6</strong> points on challenging real-world videos and <strong>+2.1</strong> on TAP-Vid.</li>
+                <li>Distilled into <strong>VimoTracker-Fast</strong> with over <strong>10&times; fewer parameters</strong>, it runs at about 80 fps on an RTX 4090 and still beats every prior tracker.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="column is-6 tldr-plot-col">
+            <!-- JS sizes the plot: axes frame top (row 4 of 831) at the first bullet's top, figure content bottom (row 816) at the last bullet's bottom -->
+            <img class="tldr-plot" data-frame-top="0.0048" data-content-bottom="0.982" src="static/images/teaser_scatter.png" alt="Mean PCK on challenging videos versus TAP-Vid: both VimoTracker variants lie above and to the right of every prior tracker (+7.6 and +2.1 over the previous Pareto front)." loading="eager"/>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <section class="hero is-small is-light">
+    <div class="hero-body">
+      <div class="container">
+        <h2 class="title is-3 has-text-centered">Results</h2>
+        <p class="results-table-title">
+          Average PCK (&delta;<sup>x</sup><sub>avg</sub>, %) on six challenging datasets and the four TAP-Vid datasets.
+          VimoTracker runs windowed inference on clips of any length.
+        </p>
+        <div class="table-container">
+          <table class="table is-fullwidth is-hoverable results-table">
+            <thead>
+              <tr class="group-row">
+                <th></th>
+                <th colspan="7" class="group">Challenging</th>
+                <th colspan="5" class="group">TAP-Vid</th>
+              </tr>
+              <tr>
+                <th class="tracker">Tracker</th>
+                <th>CroHD</th><th>DAVIS-C</th><th>Horse10</th><th>ITTO</th><th>Penn</th><th>TigDog</th><th class="is-avg">Avg</th>
+                <th>DAVIS</th><th>Kinetics</th><th>RGB-S</th><th>RoboTAP</th><th class="is-avg">Avg</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td class="tracker">BootsTAPNext</td><td>36.1</td><td>70.2</td><td>49.6</td><td>49.2</td><td>57.1</td><td>48.1</td><td class="is-avg">51.7</td><td>79.5</td><td>66.8</td><td>78.5</td><td>75.1</td><td class="is-avg">75.0</td></tr>
+              <tr><td class="tracker">TAPNext++</td><td>44.1</td><td>66.6</td><td>52.6</td><td>52.6</td><td>58.2</td><td>50.0</td><td class="is-avg">54.0</td><td>79.9</td><td>68.4</td><td>84.8</td><td>75.1</td><td class="is-avg">77.1</td></tr>
+              <tr><td class="tracker">CoTracker3</td><td>45.5</td><td>70.7</td><td>49.8</td><td>52.6</td><td>55.7</td><td>46.3</td><td class="is-avg">53.4</td><td>78.0</td><td>68.5</td><td>82.9</td><td>78.9</td><td class="is-avg">77.1</td></tr>
+              <tr><td class="tracker">Track-On2</td><td>48.6</td><td>69.3</td><td>48.6</td><td>54.0</td><td>55.0</td><td>47.5</td><td class="is-avg">53.8</td><td>79.8</td><td>68.8</td><td>80.2</td><td>79.7</td><td class="is-avg">77.1</td></tr>
+              <tr><td class="tracker">Track-On-R</td><td>55.4</td><td>72.5</td><td>53.2</td><td>56.6</td><td>56.8</td><td>50.4</td><td class="is-avg">57.5</td><td>80.1</td><td>71.0</td><td>82.6</td><td><u>82.6</u></td><td class="is-avg">79.1</td></tr>
+              <tr><td class="tracker">AllTracker</td><td>44.2</td><td>67.3</td><td>50.1</td><td>56.0</td><td>56.6</td><td>48.8</td><td class="is-avg">53.8</td><td>76.9</td><td>69.4</td><td>90.1</td><td>80.9</td><td class="is-avg">79.3</td></tr>
+              <tr><td class="tracker">CoWTracker</td><td>42.9<sup>&Dagger;</sup></td><td>71.9</td><td>51.6</td><td>55.1</td><td>57.3</td><td>51.1<sup>&Dagger;</sup></td><td class="is-avg">55.0</td><td>78.6</td><td>70.1</td><td><u>93.3</u></td><td>81.2<sup>&Dagger;</sup></td><td class="is-avg">80.8</td></tr>
+              <tr><td class="tracker">DiTracker</td><td>43.5</td><td>71.0</td><td>45.2</td><td>54.5</td><td>57.5</td><td>45.2</td><td class="is-avg">52.8</td><td>77.7</td><td>67.6</td><td>86.4</td><td>78.2</td><td class="is-avg">77.5</td></tr>
+              <tr class="is-sep"><td colspan="13"></td></tr>
+              <tr class="is-ours"><td class="tracker">VimoTracker-Wan</td><td><u>66.3</u></td><td><u>73.9</u></td><td><u>67.5</u></td><td><u>57.2</u></td><td><u>59.7</u></td><td><u>57.4</u></td><td class="is-avg"><u>63.7</u></td><td><u>80.5</u></td><td><u>71.4</u></td><td>93.0</td><td>81.0</td><td class="is-avg"><u>81.5</u></td></tr>
+              <tr class="is-ours"><td class="tracker">VimoTracker-Cosmos</td><td><strong>68.3</strong></td><td><strong>74.6</strong></td><td><strong>70.2</strong></td><td><strong>58.8</strong></td><td><strong>59.9</strong></td><td><strong>58.5</strong></td><td class="is-avg"><strong>65.1</strong></td><td><strong>81.1</strong></td><td><strong>72.4</strong></td><td><strong>95.1</strong></td><td><strong>82.8</strong></td><td class="is-avg"><strong>82.9</strong></td></tr>
+              <tr class="is-gain"><td class="tracker">vs. best prior method</td><td>+12.9</td><td>+2.1</td><td>+17.0</td><td>+2.2</td><td>+1.7</td><td>+7.4</td><td class="is-avg">+7.6</td><td>+1.0</td><td>+1.4</td><td>+1.8</td><td>+0.2</td><td class="is-avg">+2.1</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-note">
+          VimoTracker-Cosmos and VimoTracker-Wan build on Cosmos 2B and Wan 1.3B; VimoTracker refers to VimoTracker-Cosmos.
+          Best in <strong>bold</strong>, second best <u>underlined</u>.
+          <sup>&Dagger;</sup>Windowed CoWTracker: the full model runs out of memory on the 600-frame CroHD, the long RoboTAP clips and the long TigDog shots.
+        </p>
+
+        <div class="container is-max-desktop distill-results">
+          <h3 class="title is-4 has-text-centered">Distillation into a Fast Tracker</h3>
+          <div class="columns is-vcentered">
+            <div class="column is-half content">
+              <p>
+                We distill VimoTracker into <strong>VimoTracker-Fast</strong>, a 195M-parameter TAPNext++ student fine-tuned on real videos with VimoTracker's pseudo-labels.
+                With over 10&times; fewer parameters and about 6&times; the throughput, the student still outperforms every prior tracker in mean PCK on both benchmark groups, advancing the accuracy&ndash;throughput Pareto front.
+              </p>
+            </div>
+            <div class="column is-half">
+              <img class="plot-card" src="static/images/challenging_pck_vs_throughput.png" alt="Mean PCK on challenging videos versus throughput for all trackers, including our distilled student." loading="eager"/>
+            </div>
+          </div>
+        </div>
+        <figure class="distill-figure" data-play-host>
+          <div class="distill-labels">
+            <span>TAPNext++ (Student base)</span>
+            <span class="is-ours">VimoTracker (Teacher)</span>
+            <span class="is-ours">VimoTracker-Fast (Student)</span>
+          </div>
+          <video class="distill-video" autoplay muted loop playsinline disablepictureinpicture disableremoteplayback preload="auto" tabindex="-1" poster="static/videos/distilled_student_horse10_poster.jpg" aria-label="Horse10: the original TAPNext++, VimoTracker as the teacher and the distilled VimoTracker-Fast, side by side.">
+            <source src="static/videos/distilled_student_horse10.mp4" type="video/mp4">
+          </video>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+
+  <section class="hero is-small">
+    <div class="hero-body">
+      <div class="container is-max-desktop">
+        <h2 class="title is-3 has-text-centered">How It Works</h2>
+        <p class="subtitle has-text-centered">
+          A pretrained video diffusion transformer predicts trajectories directly by jointly processing video tokens and query-conditioned track tokens.
+          Long videos are tracked in overlapping windows: appearance anchors keep each query's identity once its frame has left the window, and predictions from the preceding window carry the track across the boundary.
+          A lightweight refiner built from conventional tracking components then corrects the coarse tracks through high-resolution feature matching.
+        </p>
+        <img src="static/images/model_overview.png" alt="Method overview: video diffusion model with track tokens, appearance anchors and history across windows, followed by a local refiner." loading="lazy"/>
+      </div>
+    </div>
+  </section>
+
+
+  <section class="hero is-small is-light">
+    <div class="hero-body">
+      <div class="container is-max-desktop">
+        <h2 class="title is-3 has-text-centered">Video Models Track Robustly but Need Refinement</h2>
+        <div class="columns is-vcentered">
+          <div class="column is-half">
+            <img src="static/images/motivation_both.png" alt="Direct prediction outperforms feature extraction in coarse localization; the refiner raises fine-scale precision." loading="lazy"/>
+          </div>
+          <div class="column is-half">
+            <p class="subtitle">
+              Letting the video model itself reason about point correspondences yields stronger coarse localization than feature extraction from the same backbone (left).
+              These gains do not fully carry over to pixel-level precision, which the local refiner recovers (right, green).
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <section class="hero is-small" id="qualitative">
+    <div class="hero-body">
+      <div class="container">
+        <h2 class="title is-3 has-text-centered">Qualitative Comparison</h2>
+        <p class="subtitle has-text-centered">
+          VimoTracker next to a prior tracker on the same query points. Choose the tracker to compare against and the clip.
+        </p>
+        <div class="compare" id="compare">
+          <div class="compare-controls" role="group" aria-label="Compare against">
+            <span class="compare-controls-label">Compare against</span>
+            <button class="compare-chip is-active" type="button" data-k="1" aria-pressed="true">Track-On-R</button>
+            <button class="compare-chip" type="button" data-k="2" aria-pressed="false">CoWTracker</button>
+            <button class="compare-chip" type="button" data-k="3" aria-pressed="false">AllTracker</button>
+            <button class="compare-chip" type="button" data-k="4" aria-pressed="false">CoTracker3</button>
+            <button class="compare-chip" type="button" data-k="5" aria-pressed="false">TAPNext++</button>
+            <button class="compare-chip" type="button" data-k="6" aria-pressed="false">DiTracker</button>
+          </div>
+          <div class="compare-stage">
+            <figure class="compare-pane" data-play-host>
+              <div class="compare-crop">
+                <video class="compare-source" muted loop playsinline preload="auto" disablepictureinpicture disableremoteplayback tabindex="-1"></video>
+              </div>
+              <span class="compare-label is-ours">VimoTracker (Ours)</span>
+            </figure>
+            <figure class="compare-pane">
+              <canvas class="compare-canvas"></canvas>
+              <span class="compare-label is-baseline">Track-On-R</span>
+            </figure>
+          </div>
+          <div class="compare-timeline">
+            <button class="compare-play" type="button" aria-label="Pause"><span class="compare-play-icon">&#10074;&#10074;</span></button>
+            <input class="compare-seek" type="range" min="0" max="1000" step="1" value="0" aria-label="Position in the video (both panels)">
+            <span class="compare-time">0.0 s</span>
+          </div>
+          <p class="compare-title">Wrapping Paper</p>
+          <p class="compare-note"></p>
+          <div class="compare-thumbs">
+          <button class="sample-thumb compare-thumb is-active" type="button" data-src="static/videos/cmp_fig16_wrapping_paper.mp4" data-title="Wrapping Paper" data-note="" data-cols="4" data-pw="640" data-ph="360" data-gap="4" data-width="2572" data-height="724" aria-label="Wrapping Paper">
+            <img src="static/images/cmp_fig16_wrapping_paper_thumb.jpg" alt="" loading="lazy"><span class="sample-thumb-title">Wrapping Paper</span>
+          </button>
+          <button class="sample-thumb compare-thumb" type="button" data-src="static/videos/cmp_fig09_penn_tennis_serve_1.mp4" data-title="Tennis Serve" data-note="" data-cols="4" data-pw="554" data-ph="416" data-gap="4" data-width="2228" data-height="836" aria-label="Tennis Serve">
+            <img src="static/images/cmp_fig09_penn_tennis_serve_1_thumb.jpg" alt="" loading="lazy"><span class="sample-thumb-title">Tennis Serve</span>
+          </button>
+          <button class="sample-thumb compare-thumb" type="button" data-src="static/videos/cmp_fig20_honeybees.mp4" data-title="Honeybees" data-note="Colour shows the error to the annotated bee: green under 4 px, yellow 4&ndash;8 px, red over 8 px (256 px raster)." data-cols="4" data-pw="554" data-ph="416" data-gap="4" data-width="2228" data-height="836" aria-label="Honeybees">
+            <img src="static/images/cmp_fig20_honeybees_thumb.jpg" alt="" loading="lazy"><span class="sample-thumb-title">Honeybees</span>
+          </button>
+          <button class="sample-thumb compare-thumb" type="button" data-src="static/videos/cmp_fig09_penn_golf_swing.mp4" data-title="Golf Swing" data-note="" data-cols="4" data-pw="554" data-ph="416" data-gap="4" data-width="2228" data-height="836" aria-label="Golf Swing">
+            <img src="static/images/cmp_fig09_penn_golf_swing_thumb.jpg" alt="" loading="lazy"><span class="sample-thumb-title">Golf Swing</span>
+          </button>
+          <button class="sample-thumb compare-thumb" type="button" data-src="static/videos/cmp_fig05_tiger_gait.mp4" data-title="Walking Tiger" data-note="" data-cols="4" data-pw="640" data-ph="360" data-gap="4" data-width="2572" data-height="724" aria-label="Walking Tiger">
+            <img src="static/images/cmp_fig05_tiger_gait_thumb.jpg" alt="" loading="lazy"><span class="sample-thumb-title">Walking Tiger</span>
+          </button>
+          <button class="sample-thumb compare-thumb" type="button" data-src="static/videos/cmp_fig12_surfing.mp4" data-title="Surfing" data-note="" data-cols="4" data-pw="660" data-ph="348" data-gap="4" data-width="2652" data-height="700" aria-label="Surfing">
+            <img src="static/images/cmp_fig12_surfing_thumb.jpg" alt="" loading="lazy"><span class="sample-thumb-title">Surfing</span>
+          </button>
+          <button class="sample-thumb compare-thumb" type="button" data-src="static/videos/cmp_fig01_fig11_skating_flying_camel_spin.mp4" data-title="Camel Spin" data-note="" data-cols="4" data-pw="640" data-ph="360" data-gap="4" data-width="2572" data-height="724" aria-label="Camel Spin">
+            <img src="static/images/cmp_fig01_fig11_skating_flying_camel_spin_thumb.jpg" alt="" loading="lazy"><span class="sample-thumb-title">Camel Spin</span>
+          </button>
+          <button class="sample-thumb compare-thumb" type="button" data-src="static/videos/cmp_fig13_horse10_gait_2.mp4" data-title="Horse into Shadow" data-note="" data-cols="4" data-pw="640" data-ph="360" data-gap="4" data-width="2572" data-height="724" aria-label="Horse into Shadow">
+            <img src="static/images/cmp_fig13_horse10_gait_2_thumb.jpg" alt="" loading="lazy"><span class="sample-thumb-title">Horse into Shadow</span>
+          </button>
+          <button class="sample-thumb compare-thumb" type="button" data-src="static/videos/cmp_fig15_drums_water_splash.mp4" data-title="Drums and Splash" data-note="The first 600 frames of the clip. DiTracker was run on these 600 frames only: it runs out of GPU memory on all 2,406." data-cols="4" data-pw="640" data-ph="360" data-gap="4" data-width="2572" data-height="724" aria-label="Drums and Splash">
+            <img src="static/images/cmp_fig15_drums_water_splash_thumb.jpg" alt="" loading="lazy"><span class="sample-thumb-title">Drums and Splash</span>
+          </button>
+          <button class="sample-thumb compare-thumb" type="button" data-src="static/videos/cmp_fig18_falling_cloth.mp4" data-title="Falling Cloth" data-note="" data-cols="4" data-pw="348" data-ph="660" data-gap="4" data-width="1404" data-height="1324" aria-label="Falling Cloth">
+            <img src="static/images/cmp_fig18_falling_cloth_thumb.jpg" alt="" loading="lazy"><span class="sample-thumb-title">Falling Cloth</span>
+          </button>
+          <button class="sample-thumb compare-thumb" type="button" data-src="static/videos/cmp_fig09_penn_tennis_forehand.mp4" data-title="Tennis Forehand" data-note="" data-cols="4" data-pw="640" data-ph="360" data-gap="4" data-width="2572" data-height="724" aria-label="Tennis Forehand">
+            <img src="static/images/cmp_fig09_penn_tennis_forehand_thumb.jpg" alt="" loading="lazy"><span class="sample-thumb-title">Tennis Forehand</span>
+          </button>
+          <button class="sample-thumb compare-thumb" type="button" data-src="static/videos/cmp_fig09_penn_tennis_serve_2.mp4" data-title="Indoor Serve" data-note="" data-cols="4" data-pw="640" data-ph="360" data-gap="4" data-width="2572" data-height="724" aria-label="Indoor Serve">
+            <img src="static/images/cmp_fig09_penn_tennis_serve_2_thumb.jpg" alt="" loading="lazy"><span class="sample-thumb-title">Indoor Serve</span>
+          </button>
+          <button class="sample-thumb compare-thumb" type="button" data-src="static/videos/cmp_fig09_penn_baseball_pitch.mp4" data-title="Pitching Practice" data-note="" data-cols="4" data-pw="640" data-ph="360" data-gap="4" data-width="2572" data-height="724" aria-label="Pitching Practice">
+            <img src="static/images/cmp_fig09_penn_baseball_pitch_thumb.jpg" alt="" loading="lazy"><span class="sample-thumb-title">Pitching Practice</span>
+          </button>
+          <button class="sample-thumb compare-thumb" type="button" data-src="static/videos/cmp_fig01_teaser_horse_gait.mp4" data-title="Horse on a Lead" data-note="" data-cols="4" data-pw="640" data-ph="360" data-gap="4" data-width="2572" data-height="724" aria-label="Horse on a Lead">
+            <img src="static/images/cmp_fig01_teaser_horse_gait_thumb.jpg" alt="" loading="lazy"><span class="sample-thumb-title">Horse on a Lead</span>
+          </button>
+          <button class="sample-thumb compare-thumb" type="button" data-src="static/videos/cmp_fig13_tigdog_gait_1.mp4" data-title="Tiger on a Trail" data-note="" data-cols="4" data-pw="640" data-ph="360" data-gap="4" data-width="2572" data-height="724" aria-label="Tiger on a Trail">
+            <img src="static/images/cmp_fig13_tigdog_gait_1_thumb.jpg" alt="" loading="lazy"><span class="sample-thumb-title">Tiger on a Trail</span>
+          </button>
+          <button class="sample-thumb compare-thumb" type="button" data-src="static/videos/cmp_fig13_tigdog_gait_2.mp4" data-title="Tiger in the Forest" data-note="" data-cols="4" data-pw="640" data-ph="360" data-gap="4" data-width="2572" data-height="724" aria-label="Tiger in the Forest">
+            <img src="static/images/cmp_fig13_tigdog_gait_2_thumb.jpg" alt="" loading="lazy"><span class="sample-thumb-title">Tiger in the Forest</span>
+          </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <section class="section" id="BibTeX">
+    <div class="container is-max-desktop content">
+      <div class="bibtex-header">
+        <h2 class="title">BibTeX</h2>
+        <button class="copy-bibtex-btn" onclick="copyBibTeX()" title="Copy BibTeX to clipboard">
+          <i class="fas fa-copy"></i>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div>
+      <pre id="bibtex-code"><code>@article{bauer2026robust,
+  title   = {Robust, Then Precise: Making Video Models Great Point Trackers},
+  author  = {Bauer, Kolja and Ommer, Bj{\"o}rn},
+  journal = {arXiv preprint arXiv:2612.13468},
+  year    = {2026}
+}</code></pre>
+    </div>
+  </section>
+
+
+  <footer class="footer">
+    <div class="container">
+      <div class="columns is-centered">
+        <div class="column is-8">
+          <div class="content">
+            <p>
+              This page was built using the <a href="https://github.com/eliahuhorwitz/Academic-project-page-template" target="_blank">Academic Project Page Template</a> which was adopted from the <a href="https://nerfies.github.io" target="_blank">Nerfies</a> project page.
+              You are free to borrow the source code of this website, we just ask that you link back to this page in the footer. <br> This website is licensed under a <a rel="license" href="http://creativecommons.org/licenses/by-sa/4.0/" target="_blank">Creative Commons Attribution-ShareAlike 4.0 International License</a>.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  </main>
+</body>
+</html>
